@@ -1,0 +1,80 @@
+import {
+  createBrowserRouter,
+  createRoutesFromElements,
+  Route,
+  RouterProvider,
+} from "react-router-dom";
+import { useContext, useEffect, useMemo, useState } from "react";
+import { ThemeProvider, createTheme, CssBaseline } from "@mui/material";
+import { ThemeContext, ThemeProviderWrapper } from "./pages/ThemeContext";
+import Root from "./root";
+import RegisterPage from "./pages/RegisterPage";
+import ChatLayout from "./pages/ChatLayout";
+import LoginPage from "./pages/LoginPage";
+import ProfilePage from "./components/ProfilePage";
+import { auth, db } from "./firebase";
+import { doc, onSnapshot } from "firebase/firestore";
+import { onAuthStateChanged } from "firebase/auth";
+import EditProfile from "./components/EditProfile";
+import WelcomePage from "./components/WelcomePage";
+import NotFound from "./components/NotFound";
+// استيراد صفحاتك هنا (Root, RegisterPage, LoginPage, ChatLayout, ProfilePage)
+
+function App() {
+  return (
+    <ThemeProviderWrapper>
+      <InnerApp />
+    </ThemeProviderWrapper>
+  );
+}
+
+function InnerApp() {
+  const { isDarkMode } = useContext(ThemeContext);
+  const [currentUser, setCurrentUser] = useState(null);
+  const [chatWith, setChatWith] = useState(null);
+
+
+  // بناء الثيم بناءً على الحالة
+  const theme = useMemo(
+    () =>
+      createTheme({
+        palette: {
+          mode: isDarkMode ? "dark" : "light",
+        },
+      }),
+    [isDarkMode],
+  );
+
+  const router = createBrowserRouter(
+    createRoutesFromElements(
+      <Route path="/" element={<Root />}>
+        <Route index element={<WelcomePage />} />
+        <Route path="register" element={<RegisterPage />} />
+        <Route path="login" element={<LoginPage />} />
+        <Route path="not" element={<NotFound />} />
+        <Route path="edit" element={<EditProfile />} />
+        <Route
+          path="chat"
+          element={
+            <ChatLayout
+              currentUser={currentUser}
+              setCurrentUser={setCurrentUser}
+              chatWith={chatWith}
+              setChatWith={setChatWith}
+            />
+          }
+        />
+        <Route path="/profile" element={<ProfilePage chatWith={chatWith} />} />
+      </Route>,
+    ),
+  );
+
+  return (
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <RouterProvider router={router} />
+    </ThemeProvider>
+  );
+}
+
+export default App;
