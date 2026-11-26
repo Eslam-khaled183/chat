@@ -1,7 +1,7 @@
-🚀 Real-Time Chat Application
+# Real-Time Chat Application
 A high-performance chat platform designed for modern communication. This application bridges the gap between sophisticated backend logic and a beautiful, user-centric interface. Built with React and Firebase, it delivers a secure, fast, and highly interactive experience for every user.
 
-✨ Key Features
+# Key Features
 
 - User Authentication: Secure Sign-Up and Login system powered by Firebase Auth.
 
@@ -21,7 +21,7 @@ A high-performance chat platform designed for modern communication. This applica
 
 - State Management: Efficient handling of user data and application state using React Hooks and Context.
 
-🛠 Tech Stack
+# Tech Stack
 
 Frontend: React.js
 UI Framework: Material UI (MUI)
@@ -48,7 +48,7 @@ Icons: Material Icons & FontAwesome
 5. Run the development server:
    npm run dev
 
-# 📸 Screenshots
+#  Screenshots
 
 ![ChatLayout Screen](./images/DarkChat.jpg)
 ![ChatLayout Screen](./images/LightChat.jpg)
