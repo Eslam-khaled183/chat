@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "checkJs": true,
+    "jsx": "react-jsx",
+    "baseUrl": "frontend/src",
+    "resolveJsonModule": true
+  },
+  "include": [
+    "frontend/src"
+  ],
+  "exclude": [
+    "frontend/node_modules",
+    "build"
+  ]
+}
