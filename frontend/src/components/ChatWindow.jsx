@@ -1,10 +1,10 @@
 // @ts-nocheck
-import { useEffect, useState, useRef } from "react";
-import { AppBar, Box, Toolbar, Typography, Avatar, Paper } from "@mui/material";
-import Message from "./Message";
-import InputBox from "./InputBox";
-import API from "../api/Axios";
+import { AppBar, Avatar, Box, Paper, Toolbar, Typography } from "@mui/material";
+import { useEffect, useRef, useState } from "react";
+import API from "../api/axios";
 import FadeMenu from "./FadeMenu";
+import InputBox from "./InputBox";
+import Message from "./Message";
 
 function ChatWindow({ currentUser, chatWith, socket }) {
   const [messages, setMessages] = useState([]);

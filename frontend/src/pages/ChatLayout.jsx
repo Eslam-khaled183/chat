@@ -1,11 +1,11 @@
 // @ts-nocheck
 import { Box, Typography, keyframes } from "@mui/material";
-import { useState, useEffect } from "react";
-import Sidebar from "../components/Sidebar";
-import ChatWindow from "../components/ChatWindow";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import API from "../api/Axios";
 import io from "socket.io-client";
+import API from "../api/axios";
+import ChatWindow from "../components/ChatWindow";
+import Sidebar from "../components/Sidebar";
 
 // أنيميشن ظهور ناعم مع حركة خفيفة للأعلى
 const fadeInUp = keyframes`

@@ -1,9 +1,14 @@
 // @ts-nocheck
-import { 
-  Box, Button, Container, TextField, Typography, Avatar, CircularProgress, Paper 
+import { Email, Person, Phone } from "@mui/icons-material";
+import {
+  Avatar,
+  Box, Button,
+  CircularProgress,
+  Container,
+  Paper,
+  TextField, Typography
 } from "@mui/material";
-import { Person, Email, Phone } from "@mui/icons-material";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import API from "../api/axios";
 import NotFound from "./NotFound";
 

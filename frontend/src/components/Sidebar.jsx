@@ -1,9 +1,9 @@
 // @ts-nocheck
-import React, { useEffect, useState, useContext } from "react";
-import { Box, Typography, List, ListItem, ListItemText, IconButton, Avatar, ListItemAvatar, Badge, ListItemButton, Divider } from "@mui/material";
-import { Logout, DarkMode, LightMode, Person } from "@mui/icons-material";
+import { DarkMode, LightMode, Logout, Person } from "@mui/icons-material";
+import { Avatar, Badge, Box, Divider, IconButton, List, ListItem, ListItemAvatar, ListItemButton, ListItemText, Typography } from "@mui/material";
+import { useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import API from "../api/Axios";
+import API from "../api/axios";
 import { ThemeContext } from "../pages/ThemeContext";
 
 function Sidebar({ currentUser, setChatWith, onlineUsers }) {

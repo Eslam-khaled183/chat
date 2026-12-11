@@ -1,11 +1,11 @@
 // @ts-nocheck
-import * as React from "react";
-import Menu from "@mui/material/Menu";  
-import MenuItem from "@mui/material/MenuItem";
-import { IconButton } from "@mui/material";
 import { MoreVertSharp } from "@mui/icons-material";
+import { IconButton } from "@mui/material";
+import Menu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
+import * as React from "react";
 import { useNavigate } from "react-router-dom";
-import API from "../api/Axios"; // 🎯 استيراد الأكسيوس للباك إند
+import API from "../api/axios"; // 🎯 استيراد الأكسيوس للباك إند
 
 export default function FadeMenu({ onFirstMessage, currentUser, chatWith, isBlockedByMe, setIsBlockedByMe, socket }) {
   const navigate = useNavigate();
