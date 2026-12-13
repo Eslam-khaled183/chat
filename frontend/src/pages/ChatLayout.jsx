@@ -1,9 +1,7 @@
 
- // @ts-nocheck
-import MenuIcon from "@mui/icons-material/Menu";
+// @ts-nocheck
 import {
   Box,
-  IconButton,
   Typography,
   keyframes,
   useMediaQuery,
@@ -154,6 +152,9 @@ function ChatLayout({
           justifyContent: "center",
           alignItems: "center",
           height: "100vh",
+          "@supports (height: 100dvh)": {
+            height: "100dvh",
+          },
         }}
       >
         Loading...
@@ -165,14 +166,25 @@ function ChatLayout({
   const showChatArea = isMobile ? !mobileSidebarOpen : true;
 
   return (
-    <Box sx={{ display: "flex", height: "100vh", overflow: "hidden" }}>
+    <Box
+      sx={{
+        display: "flex",
+        height: "100vh",
+        minHeight: 0,
+        overflow: "hidden",
+        "@supports (height: 100dvh)": {
+          height: "100dvh",
+        },
+      }}
+    >
       {/* Sidebar */}
       {showSidebar && (
         <Box
           sx={{
             width: isMobile ? "100%" : SIDEBAR_WIDTH,
             flexShrink: 0,
-            height: "100vh",
+            height: "100%",
+            minHeight: 0,
             borderRight: isMobile
               ? "none"
               : "1px solid rgba(0,0,0,0.12)",
@@ -180,7 +192,7 @@ function ChatLayout({
             flexDirection: "column",
           }}
         >
-          <Box sx={{ flex: 1, overflowY: "auto" }}>
+          <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
             <Sidebar
               currentUser={currentUser}
               setChatWith={handleSelectChat}
@@ -197,8 +209,10 @@ function ChatLayout({
             display: "flex",
             flexDirection: "column",
             flex: 1,
-            height: "100vh",
+            height: "100%",
+            minHeight: 0,
             minWidth: 0,
+            overflow: "hidden",
           }}
         >
           {chatWith ? (
@@ -216,7 +230,8 @@ function ChatLayout({
                 flexDirection: "column",
                 justifyContent: "center",
                 alignItems: "center",
-                height: "100%",
+                flex: 1,
+                minHeight: 0,
                 bgcolor: "#f5f7fb",
                 textAlign: "center",
                 px: 3,
