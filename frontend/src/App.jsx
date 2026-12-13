@@ -1,24 +1,35 @@
+
 import {
   createBrowserRouter,
   createRoutesFromElements,
   Route,
   RouterProvider,
+  Navigate,
 } from "react-router-dom";
+
 import { useContext, useMemo, useState } from "react";
 import { ThemeProvider, createTheme, CssBaseline } from "@mui/material";
+
 import { ThemeContext, ThemeProviderWrapper } from "./pages/ThemeContext";
 import Root from "./root";
 import RegisterPage from "./pages/RegisterPage";
 import ChatLayout from "./pages/ChatLayout";
 import LoginPage from "./pages/LoginPage";
 import ProfilePage from "./components/ProfilePage";
-import { auth, db } from "./firebase";
-import { doc, onSnapshot } from "firebase/firestore";
-import { onAuthStateChanged } from "firebase/auth";
 import EditProfile from "./components/EditProfile";
 import WelcomePage from "./components/WelcomePage";
 import NotFound from "./components/NotFound";
-// استيراد صفحاتك هنا (Root, RegisterPage, LoginPage, ChatLayout, ProfilePage)
+
+// منع المستخدم المسجل دخوله من الوصول لصفحة Login
+function GuestRoute({ children }) {
+  const token = localStorage.getItem("token");
+
+  if (token) {
+    return <Navigate to="/chat" replace />;
+  }
+
+  return children;
+}
 
 function App() {
   return (
@@ -30,6 +41,7 @@ function App() {
 
 function InnerApp() {
   const { isDarkMode } = useContext(ThemeContext);
+
   const [currentUser, setCurrentUser] = useState(null);
   const [chatWith, setChatWith] = useState(null);
 
@@ -41,20 +53,29 @@ function InnerApp() {
           mode: isDarkMode ? "dark" : "light",
         },
       }),
-    [isDarkMode],
+    [isDarkMode]
   );
 
   const router = createBrowserRouter(
     createRoutesFromElements(
       <Route path="/" element={<Root />}>
         <Route index element={<WelcomePage />} />
+
         <Route path="register" element={<RegisterPage />} />
+
         <Route
           path="login"
-          element={<LoginPage setCurrentUser={setCurrentUser} />}
+          element={
+            <GuestRoute>
+              <LoginPage setCurrentUser={setCurrentUser} />
+            </GuestRoute>
+          }
         />
+
         <Route path="not" element={<NotFound />} />
+
         <Route path="edit" element={<EditProfile />} />
+
         <Route
           path="chat"
           element={
@@ -66,12 +87,13 @@ function InnerApp() {
             />
           }
         />
+
         <Route
-          path="/profile/:id"
+          path="profile/:id"
           element={<ProfilePage chatWith={chatWith} />}
         />
-      </Route>,
-    ),
+      </Route>
+    )
   );
 
   return (

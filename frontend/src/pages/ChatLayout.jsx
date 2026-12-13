@@ -52,23 +52,27 @@ function ChatLayout({ currentUser, setCurrentUser, chatWith, setChatWith }) {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(true);
 
   useEffect(() => {
-    const checkAuth = async () => {
-      if (!localStorage.getItem("token")) {
-        navigate("/login");
-        return;
-      }
-      try {
-        const response = await API.get("/auth/me");
-        setCurrentUser(response.data);
-      } catch (error) {
-        localStorage.removeItem("token");
-        navigate("/login");
-      } finally {
-        setLoading(false);
-      }
-    };
-    checkAuth();
-  }, []);
+  const checkAuth = async () => {
+    if (!localStorage.getItem("token")) {
+      navigate("/login", { replace: true });
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const response = await API.get("/auth/me");
+      setCurrentUser(response.data);
+    } catch (error) {
+      localStorage.removeItem("token");
+      setCurrentUser(null);
+      navigate("/login", { replace: true });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  checkAuth();
+}, [navigate, setCurrentUser]);
 
   useEffect(() => {
     if (!currentUser?._id) return;

@@ -44,7 +44,7 @@ function LoginPage({setCurrentUser}) {
       }
       setisLoading(false)
       alert("welcome back!")
-      navigate("/chat")
+      navigate("/chat", { replace: true });
     } catch (error) {
       console.log(error)
       alert(error.response?.data?.message || "Login failed")
