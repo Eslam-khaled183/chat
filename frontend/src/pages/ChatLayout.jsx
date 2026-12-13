@@ -1,6 +1,5 @@
 
-// @ts-nocheck
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+ // @ts-nocheck
 import MenuIcon from "@mui/icons-material/Menu";
 import {
   Box,
@@ -17,7 +16,6 @@ import API from "../api/axios";
 import ChatWindow from "../components/ChatWindow";
 import Sidebar from "../components/Sidebar";
 
-// Animation
 const fadeInUp = keyframes`
   0% {
     opacity: 0;
@@ -115,8 +113,6 @@ function ChatLayout({
 
   // Select chat
   const handleSelectChat = (user) => {
-    // Add a history entry on mobile
-    // so browser Back returns to the sidebar
     if (isMobile && !chatWith) {
       navigate("/chat");
     }
@@ -144,7 +140,7 @@ function ChatLayout({
     };
   }, [isMobile, chatWith, setChatWith]);
 
-  // Back to sidebar using the app button
+  // Back to sidebar
   const handleBackToSidebar = () => {
     setMobileSidebarOpen(true);
     setChatWith(null);
@@ -205,109 +201,64 @@ function ChatLayout({
             minWidth: 0,
           }}
         >
-          {/* Mobile Header */}
-          {isMobile && (
+          {chatWith ? (
+            <ChatWindow
+              currentUser={currentUser}
+              chatWith={chatWith}
+              socket={socket}
+              isMobile={isMobile}
+              onBack={handleBackToSidebar}
+            />
+          ) : (
             <Box
               sx={{
                 display: "flex",
+                flexDirection: "column",
+                justifyContent: "center",
                 alignItems: "center",
-                gap: 1,
-                px: 1.5,
-                py: 1,
-                borderBottom: "1px solid rgba(0,0,0,0.08)",
-                bgcolor: "background.paper",
+                height: "100%",
+                bgcolor: "#f5f7fb",
+                textAlign: "center",
+                px: 3,
               }}
             >
-              <IconButton
-                onClick={
-                  chatWith
-                    ? handleBackToSidebar
-                    : () => setMobileSidebarOpen(true)
-                }
-                aria-label={
-                  chatWith
-                    ? "Back to conversations"
-                    : "Open sidebar"
-                }
-              >
-                {chatWith ? <ArrowBackIcon /> : <MenuIcon />}
-              </IconButton>
-
-              <Typography
-                variant="subtitle1"
-                fontWeight={600}
-                noWrap
-              >
-                {chatWith?.username || chatWith?.name || "Chats"}
-              </Typography>
-            </Box>
-          )}
-
-          <Box
-            sx={{
-              flex: 1,
-              display: "flex",
-              flexDirection: "column",
-              minHeight: 0,
-            }}
-          >
-            {chatWith ? (
-              <ChatWindow
-                currentUser={currentUser}
-                chatWith={chatWith}
-                socket={socket}
-              />
-            ) : (
               <Box
                 sx={{
-                  display: "flex",
-                  flexDirection: "column",
-                  justifyContent: "center",
-                  alignItems: "center",
-                  height: "100%",
-                  bgcolor: "#f5f7fb",
-                  textAlign: "center",
-                  px: 3,
+                  animation: `${fadeInUp} 0.8s ease-out forwards, ${float} 3s ease-in-out 0.8s infinite`,
                 }}
               >
-                <Box
+                <Typography
+                  variant="h3"
                   sx={{
-                    animation: `${fadeInUp} 0.8s ease-out forwards, ${float} 3s ease-in-out 0.8s infinite`,
+                    fontWeight: 800,
+                    letterSpacing: "-0.5px",
+                    mb: 1.5,
+                    background:
+                      "linear-gradient(135deg, #1976d2 0%, #6a11cb 100%)",
+                    WebkitBackgroundClip: "text",
+                    WebkitTextFillColor: "transparent",
                   }}
                 >
-                  <Typography
-                    variant="h3"
-                    sx={{
-                      fontWeight: 800,
-                      letterSpacing: "-0.5px",
-                      mb: 1.5,
-                      background:
-                        "linear-gradient(135deg, #1976d2 0%, #6a11cb 100%)",
-                      WebkitBackgroundClip: "text",
-                      WebkitTextFillColor: "transparent",
-                    }}
-                  >
-                    Welcome
-                    {currentUser?.name
-                      ? `, ${currentUser.name}`
-                      : ""}! 👋
-                  </Typography>
+                  Welcome
+                  {currentUser?.name
+                    ? `, ${currentUser.name}`
+                    : ""}! 👋
+                </Typography>
 
-                  <Typography
-                    variant="h6"
-                    sx={{
-                      color: "text.secondary",
-                      fontWeight: 400,
-                      maxWidth: 420,
-                    }}
-                  >
-                    Select a conversation from the sidebar to start
-                    chatting in real time
-                  </Typography>
-                </Box>
+                <Typography
+                  variant="h6"
+                  sx={{
+                    color: "text.secondary",
+                    fontWeight: 400,
+                    maxWidth: 420,
+                  }}
+                >
+                  Select a conversation from the sidebar to start
+                  chatting in real time
+                </Typography>
               </Box>
-            )}
-          </Box>
+            </Box>
+          )}
         </Box>
       )}
     </Box>

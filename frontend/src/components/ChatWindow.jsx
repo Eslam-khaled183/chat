@@ -1,13 +1,28 @@
 
-// @ts-nocheck
-import { AppBar, Avatar, Box, Paper, Toolbar, Typography } from "@mui/material";
+ // @ts-nocheck
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import {
+  AppBar,
+  Avatar,
+  Box,
+  IconButton,
+  Paper,
+  Toolbar,
+  Typography,
+} from "@mui/material";
 import { useEffect, useRef, useState } from "react";
 import API from "../api/axios";
 import FadeMenu from "./FadeMenu";
 import InputBox from "./InputBox";
 import Message from "./Message";
 
-function ChatWindow({ currentUser, chatWith, socket }) {
+function ChatWindow({
+  currentUser,
+  chatWith,
+  socket,
+  isMobile,
+  onBack,
+}) {
   const [messages, setMessages] = useState([]);
   const [isTyping, setIsTyping] = useState(false);
   const [isBlockedByMe, setIsBlockedByMe] = useState(false);
@@ -23,7 +38,7 @@ function ChatWindow({ currentUser, chatWith, socket }) {
     scrollRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  // 1. Check if I blocked this user
+  // Check if I blocked this user
   useEffect(() => {
     if (currentUser?.blockedUsers && chatWith?._id) {
       const isBlocked = currentUser.blockedUsers.includes(chatWith._id);
@@ -33,7 +48,7 @@ function ChatWindow({ currentUser, chatWith, socket }) {
     }
   }, [chatWith, currentUser]);
 
-  // 2. Check if the other user blocked me
+  // Check if the other user blocked me
   useEffect(() => {
     const checkInitialBlockStatus = async () => {
       try {
@@ -47,10 +62,12 @@ function ChatWindow({ currentUser, chatWith, socket }) {
       }
     };
 
-    if (chatWith?._id) checkInitialBlockStatus();
+    if (chatWith?._id) {
+      checkInitialBlockStatus();
+    }
   }, [chatWith]);
 
-  // 3. Fetch messages and handle socket events
+  // Fetch messages and handle socket events
   useEffect(() => {
     if (!currentUser?._id || !chatWith?._id) return;
 
@@ -73,7 +90,7 @@ function ChatWindow({ currentUser, chatWith, socket }) {
     fetchMessages();
 
     if (socket) {
-      // receive new message
+      // Receive new messages
       socket.on("newMessage", (newMessage) => {
         const isFromCurrentChat =
           (newMessage.senderId === currentUser._id &&
@@ -93,7 +110,7 @@ function ChatWindow({ currentUser, chatWith, socket }) {
         }
       });
 
-      // receive seen status
+      // Receive seen status
       socket.on("messagesSeen", ({ receiverId }) => {
         if (receiverId === chatWith._id) {
           setMessages((prev) =>
@@ -106,21 +123,21 @@ function ChatWindow({ currentUser, chatWith, socket }) {
         }
       });
 
-      // receive typing status
+      // Receive typing status
       socket.on("userTyping", ({ senderId, typing }) => {
         if (senderId === chatWith._id) {
           setIsTyping(typing);
         }
       });
 
-      // receive block notification
+      // Receive block notification
       socket.on("userBlockedYou", ({ blockedBy }) => {
         if (blockedBy === chatWith._id) {
           setIsBlockedByHim(true);
         }
       });
 
-      // receive unblock notification
+      // Receive unblock notification
       socket.on("userUnblockedYou", ({ unblockedBy }) => {
         if (unblockedBy === chatWith._id) {
           setIsBlockedByHim(false);
@@ -128,7 +145,7 @@ function ChatWindow({ currentUser, chatWith, socket }) {
       });
     }
 
-    // Cleanup socket listeners on unmount or when dependencies change
+    // Cleanup socket listeners
     return () => {
       if (socket) {
         socket.off("newMessage");
@@ -140,7 +157,7 @@ function ChatWindow({ currentUser, chatWith, socket }) {
     };
   }, [currentUser, chatWith, socket]);
 
-  // 4. Send message
+  // Send message
   const sendMessage = async (msgText) => {
     try {
       const response = await API.post(`/messages/send/${chatWith._id}`, {
@@ -161,11 +178,12 @@ function ChatWindow({ currentUser, chatWith, socket }) {
         flex: 1,
         display: "flex",
         flexDirection: "column",
-        height: "100vh",
+        minHeight: 0,
+        height: "100%",
         bgcolor: "#f5f7fb",
       }}
     >
-      {/* Header */}
+      {/* Chat Header */}
       <AppBar
         position="static"
         elevation={0}
@@ -175,13 +193,23 @@ function ChatWindow({ currentUser, chatWith, socket }) {
         }}
       >
         <Toolbar sx={{ justifyContent: "space-between" }}>
-          <Box sx={{ display: "flex", alignItems: "center" }}>
+          <Box sx={{ display: "flex", alignItems: "center", minWidth: 0 }}>
+            {isMobile && (
+              <IconButton onClick={onBack} sx={{ mr: 1 }}>
+                <ArrowBackIcon />
+              </IconButton>
+            )}
+
             <Avatar sx={{ bgcolor: "#1976d2" }}>
               {displayName[0].toUpperCase()}
             </Avatar>
 
-            <Box sx={{ ml: 1 }}>
-              <Typography sx={{ color: "text.primary" }} fontWeight="bold">
+            <Box sx={{ ml: 1, minWidth: 0 }}>
+              <Typography
+                sx={{ color: "text.primary" }}
+                fontWeight="bold"
+                noWrap
+              >
                 {displayName}
               </Typography>
 
@@ -216,6 +244,7 @@ function ChatWindow({ currentUser, chatWith, socket }) {
         elevation={0}
         sx={{
           flex: 1,
+          minHeight: 0,
           p: 2,
           overflowY: "auto",
           bgcolor: "background.paper",
@@ -234,7 +263,7 @@ function ChatWindow({ currentUser, chatWith, socket }) {
         <div ref={scrollRef} />
       </Paper>
 
-      {/* Input */}
+      {/* Message Input */}
       <Box
         sx={{
           p: 2,
