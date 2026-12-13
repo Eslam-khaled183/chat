@@ -70,7 +70,7 @@ export const getProfileUser = async (req, res) => {
   }
 };
 
-// 🚫 دالة حظر مستخدم (Block User)
+// block user
 export const blockUser = async (req, res) => {
   try {
     const currentUserId = req.user._id;
@@ -80,11 +80,11 @@ export const blockUser = async (req, res) => {
       return res.status(400).json({ success: false, message: "You cannot block yourself" });
     }
 
-    // 🎯 تم التصحيح هنا: استبدلنا userId بـ currentUserId
+    // ensure the target user exists
     const updatedUser = await User.findByIdAndUpdate(
       currentUserId,
       { $addToSet: { blockedUsers: targetUserId } },
-      { new: true } // يرجع اليوزر بعد التعديل مباشرة
+      { new: true } 
     ).select("-password");
 
     res.status(200).json({ success: true, message: "User blocked successfully", user: updatedUser });
@@ -94,13 +94,12 @@ export const blockUser = async (req, res) => {
   }
 };
 
-// ✅ دالة فك الحظر (Unblock User)
+// unblock user
 export const unblockUser = async (req, res) => {
   try {
-    const currentUserId = req.user._id; // توحيد المسمى للامان
+    const currentUserId = req.user._id; 
     const targetUserId = req.params.id;
 
-    // 🎯 أضفنا { new: true } هنا كمان عشان نرجع الـ user الجديد للفرونت إند يحدث الـ state
     const updatedUser = await User.findByIdAndUpdate(
       currentUserId,
       { $pull: { blockedUsers: targetUserId } },

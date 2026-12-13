@@ -3,20 +3,19 @@ import Message from "../models/Message.js";
 import User from "../models/User.js";
 import { getReceiverSocketId, io } from "../lib/socket.js";
 
-// 📨 1. إرسال رسالة جديدة
+//  send a message
 export const sendMessage = async (req, res) => {
   try {
     const { text, image } = req.body;
     const receiverId = req.params.id;
     const senderId = req.user._id;
 
-    // حفظ الرسالة مباشرة في الداتابيز
+    // save the message to the database
     const newMessage = await Message.create({ senderId, receiverId, text, image });
 
-    // الرد الفوري للراسل بـ HTTP
     res.status(201).json(newMessage);
 
-    // الرد الفوري للمستقبل عبر السوكت (الـ Real-time)
+    // emit the message to the receiver if they are connected
     const receiverSocketId = getReceiverSocketId(receiverId);
     if (receiverSocketId) {
       io.to(receiverSocketId).emit("newMessage", newMessage);
@@ -26,13 +25,13 @@ export const sendMessage = async (req, res) => {
   }
 };
 
-// 📖 2. جلب رسايل شات معين
+// 2. get messages between two users
 export const getMessages = async (req, res) => {
   try {
     const chatWith = req.params.id;
     const currentUser = req.user._id;
 
-    // جلب الرسايل المتبادلة وترتيبها زمنياً من الأقدم للأحدث
+    // get messages where the current user is either the sender or receiver and the other user is the opposite
     const messages = await Message.find({
       $or: [
         { senderId: currentUser, receiverId: chatWith },
@@ -46,12 +45,12 @@ export const getMessages = async (req, res) => {
   }
 };
 
-// 👥 3. جلب المستخدمين للسايدبار
+// 3. get all users to display in the sidebar (excluding the current user)
 export const getUsersForSidebar = async (req, res) => {
   try {
     const currentUser = req.user._id;
 
-    // جلب كل اليوزرز ما عدا اليوزر الحالي وبدون الباسورد
+    // find all users except the current user and exclude their passwords from the response
     const filteredUser = await User.find({ _id: { $ne: currentUser } }).select("-password");
     
     res.status(200).json({ filteredUser });
