@@ -1,5 +1,14 @@
 // @ts-nocheck
-import { Box, Typography, keyframes } from "@mui/material";
+import {
+  Box,
+  IconButton,
+  Typography,
+  keyframes,
+  useMediaQuery,
+  useTheme,
+} from "@mui/material";
+import MenuIcon from "@mui/icons-material/Menu";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import io from "socket.io-client";
@@ -7,7 +16,6 @@ import API from "../api/axios";
 import ChatWindow from "../components/ChatWindow";
 import Sidebar from "../components/Sidebar";
 
-// أنيميشن ظهور ناعم مع حركة خفيفة للأعلى
 const fadeInUp = keyframes`
   0% {
     opacity: 0;
@@ -19,7 +27,6 @@ const fadeInUp = keyframes`
   }
 `;
 
-// أنيميشن طفو مستمر خفيف
 const float = keyframes`
   0%, 100% {
     transform: translateY(0px);
@@ -30,12 +37,18 @@ const float = keyframes`
 `;
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:5000";
+const SIDEBAR_WIDTH = 320;
 
 function ChatLayout({ currentUser, setCurrentUser, chatWith, setChatWith }) {
   const navigate = useNavigate();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
+
   const [loading, setLoading] = useState(true);
   const [socket, setSocket] = useState(null);
   const [onlineUsers, setOnlineUsers] = useState([]);
+  // في الموبايل يبدأ مفتوح لو مفيش شات مختار، ويتقفل أول ما تختار شات
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(true);
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -70,6 +83,14 @@ function ChatLayout({ currentUser, setCurrentUser, chatWith, setChatWith }) {
     return () => newSocket.close();
   }, [currentUser]);
 
+  // أول ما المستخدم يختار شخص يكلمه على الموبايل، اقفل الـ Sidebar تلقائياً
+  const handleSelectChat = (user) => {
+    setChatWith(user);
+    if (isMobile) {
+      setMobileSidebarOpen(false);
+    }
+  };
+
   if (loading)
     return (
       <Box
@@ -84,66 +105,149 @@ function ChatLayout({ currentUser, setCurrentUser, chatWith, setChatWith }) {
       </Box>
     );
 
+  const showSidebar = isMobile ? mobileSidebarOpen : true;
+  const showChatArea = isMobile ? !mobileSidebarOpen : true;
+
   return (
-    <Box sx={{ display: "flex", height: "100vh" }}>
-      <Sidebar
-        currentUser={currentUser}
-        setChatWith={setChatWith}
-        onlineUsers={onlineUsers}
-      />
-      <Box sx={{ display: "flex", flexDirection: "column", flex: 1 }}>
-        {chatWith ? (
-          <ChatWindow
-            currentUser={currentUser}
-            chatWith={chatWith}
-            socket={socket}
-          />
-        ) : (
-          <Box
-            sx={{
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "center",
-              alignItems: "center",
-              height: "100vh",
-              bgcolor: "#f5f7fb",
-              textAlign: "center",
-              px: 3,
-            }}
-          >
+    <Box sx={{ display: "flex", height: "100vh", overflow: "hidden" }}>
+      {/* الـ Sidebar */}
+      {showSidebar && (
+        <Box
+          sx={{
+            width: isMobile ? "100%" : SIDEBAR_WIDTH,
+            flexShrink: 0,
+            height: "100vh",
+            borderRight: isMobile ? "none" : "1px solid rgba(0,0,0,0.12)",
+            display: "flex",
+            flexDirection: "column",
+          }}
+        >
+          {/* زر إغلاق الـ Sidebar والرجوع للشات في الموبايل لو في محادثة مفتوحة */}
+          {isMobile && chatWith && (
             <Box
               sx={{
-                animation: `${fadeInUp} 0.8s ease-out forwards, ${float} 3s ease-in-out 0.8s infinite`,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                px: 2,
+                py: 1,
+                borderBottom: "1px solid rgba(0,0,0,0.08)",
               }}
             >
-              <Typography
-                variant="h3"
-                sx={{
-                  fontWeight: 800,
-                  letterSpacing: "-0.5px",
-                  mb: 1.5,
-                  background: "linear-gradient(135deg, #1976d2 0%, #6a11cb 100%)",
-                  WebkitBackgroundClip: "text",
-                  WebkitTextFillColor: "transparent",
-                }}
-              >
-                Welcome{currentUser?.name ? `, ${currentUser.name}` : ""}! 👋
+              <Typography variant="subtitle2" fontWeight={700}>
+                Conversations
               </Typography>
-
-              <Typography
-                variant="h6"
-                sx={{
-                  color: "text.secondary",
-                  fontWeight: 400,
-                  maxWidth: 420,
-                }}
+              <IconButton
+                size="small"
+                onClick={() => setMobileSidebarOpen(false)}
+                aria-label="Close sidebar"
               >
-                Select a conversation from the sidebar to start chatting in real time
+                <ArrowBackIcon fontSize="small" />
+              </IconButton>
+            </Box>
+          )}
+
+          <Box sx={{ flex: 1, overflowY: "auto" }}>
+            <Sidebar
+              currentUser={currentUser}
+              setChatWith={handleSelectChat}
+              onlineUsers={onlineUsers}
+            />
+          </Box>
+        </Box>
+      )}
+
+      {/* منطقة الـ ChatWindow */}
+      {showChatArea && (
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            flex: 1,
+            height: "100vh",
+            minWidth: 0,
+          }}
+        >
+          {/* شريط علوي صغير في الموبايل لفتح الـ Sidebar في أي وقت */}
+          {isMobile && (
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 1,
+                px: 1.5,
+                py: 1,
+                borderBottom: "1px solid rgba(0,0,0,0.08)",
+                bgcolor: "background.paper",
+              }}
+            >
+              <IconButton
+                onClick={() => setMobileSidebarOpen(true)}
+                aria-label="Open sidebar"
+              >
+                <MenuIcon />
+              </IconButton>
+              <Typography variant="subtitle1" fontWeight={600} noWrap>
+                {chatWith?.username || chatWith?.name || "Chats"}
               </Typography>
             </Box>
+          )}
+
+          <Box sx={{ flex: 1, display: "flex", flexDirection: "column", minHeight: 0 }}>
+            {chatWith ? (
+              <ChatWindow
+                currentUser={currentUser}
+                chatWith={chatWith}
+                socket={socket}
+              />
+            ) : (
+              <Box
+                sx={{
+                  display: "flex",
+                  flexDirection: "column",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  height: "100%",
+                  bgcolor: "#f5f7fb",
+                  textAlign: "center",
+                  px: 3,
+                }}
+              >
+                <Box
+                  sx={{
+                    animation: `${fadeInUp} 0.8s ease-out forwards, ${float} 3s ease-in-out 0.8s infinite`,
+                  }}
+                >
+                  <Typography
+                    variant="h3"
+                    sx={{
+                      fontWeight: 800,
+                      letterSpacing: "-0.5px",
+                      mb: 1.5,
+                      background: "linear-gradient(135deg, #1976d2 0%, #6a11cb 100%)",
+                      WebkitBackgroundClip: "text",
+                      WebkitTextFillColor: "transparent",
+                    }}
+                  >
+                    Welcome{currentUser?.name ? `, ${currentUser.name}` : ""}! 👋
+                  </Typography>
+
+                  <Typography
+                    variant="h6"
+                    sx={{
+                      color: "text.secondary",
+                      fontWeight: 400,
+                      maxWidth: 420,
+                    }}
+                  >
+                    Select a conversation from the sidebar to start chatting in real time
+                  </Typography>
+                </Box>
+              </Box>
+            )}
           </Box>
-        )}
-      </Box>
+        </Box>
+      )}
     </Box>
   );
 }
