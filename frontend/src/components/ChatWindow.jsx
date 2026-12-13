@@ -191,9 +191,7 @@ function ChatWindow({
         display: "flex",
         flexDirection: "column",
         minHeight: 0,
-        minWidth: 0,
         height: "100%",
-        overflow: "hidden",
         bgcolor: "#f5f7fb",
       }}
     >
@@ -261,10 +259,8 @@ function ChatWindow({
         sx={{
           flex: 1,
           minHeight: 0,
-          minWidth: 0,
           p: 2,
           overflowY: "auto",
-          overscrollBehavior: "contain",
           bgcolor: "background.paper",
         }}
       >
@@ -280,13 +276,10 @@ function ChatWindow({
       {/* Message Input */}
       <Box
         sx={{
-          p: 1,
-          pb: "calc(8px + env(safe-area-inset-bottom))",
+          p: 2,
           bgcolor: "background.paper",
           borderTop: "1px solid #e0e0e0",
           flexShrink: 0,
-          width: "100%",
-          boxSizing: "border-box",
         }}
       >
         {!isBlockedByMe && !isBlockedByHim ? (
