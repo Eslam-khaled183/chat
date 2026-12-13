@@ -1,4 +1,6 @@
 // @ts-nocheck
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import MenuIcon from "@mui/icons-material/Menu";
 import {
   Box,
   IconButton,
@@ -7,8 +9,6 @@ import {
   useMediaQuery,
   useTheme,
 } from "@mui/material";
-import MenuIcon from "@mui/icons-material/Menu";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import io from "socket.io-client";
@@ -16,6 +16,7 @@ import API from "../api/axios";
 import ChatWindow from "../components/ChatWindow";
 import Sidebar from "../components/Sidebar";
 
+// أنيميشن ظهور ناعم مع حركة خفيفة للأعلى
 const fadeInUp = keyframes`
   0% {
     opacity: 0;
@@ -27,6 +28,7 @@ const fadeInUp = keyframes`
   }
 `;
 
+// أنيميشن طفو مستمر خفيف
 const float = keyframes`
   0%, 100% {
     transform: translateY(0px);
@@ -47,7 +49,6 @@ function ChatLayout({ currentUser, setCurrentUser, chatWith, setChatWith }) {
   const [loading, setLoading] = useState(true);
   const [socket, setSocket] = useState(null);
   const [onlineUsers, setOnlineUsers] = useState([]);
-  // في الموبايل يبدأ مفتوح لو مفيش شات مختار، ويتقفل أول ما تختار شات
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(true);
 
   useEffect(() => {
@@ -83,12 +84,27 @@ function ChatLayout({ currentUser, setCurrentUser, chatWith, setChatWith }) {
     return () => newSocket.close();
   }, [currentUser]);
 
-  // أول ما المستخدم يختار شخص يكلمه على الموبايل، اقفل الـ Sidebar تلقائياً
+  // إبقاء الـ Sidebar متزامناً مع حالة الشاشة والمحادثة
+  useEffect(() => {
+    if (!isMobile) {
+      setMobileSidebarOpen(true);
+    } else if (!chatWith) {
+      setMobileSidebarOpen(true);
+    }
+  }, [isMobile, chatWith]);
+
+  // اختيار محادثة: يفتح الشات ويقفل الـ Sidebar على الموبايل
   const handleSelectChat = (user) => {
     setChatWith(user);
     if (isMobile) {
       setMobileSidebarOpen(false);
     }
+  };
+
+  // الرجوع من الشات على الموبايل إلى قائمة الأشخاص بدون تغيير الـ route أو الخروج لـ /login
+  const handleBackToSidebar = () => {
+    setMobileSidebarOpen(true);
+    setChatWith(null);
   };
 
   if (loading)
@@ -122,31 +138,6 @@ function ChatLayout({ currentUser, setCurrentUser, chatWith, setChatWith }) {
             flexDirection: "column",
           }}
         >
-          {/* زر إغلاق الـ Sidebar والرجوع للشات في الموبايل لو في محادثة مفتوحة */}
-          {isMobile && chatWith && (
-            <Box
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                px: 2,
-                py: 1,
-                borderBottom: "1px solid rgba(0,0,0,0.08)",
-              }}
-            >
-              <Typography variant="subtitle2" fontWeight={700}>
-                Conversations
-              </Typography>
-              <IconButton
-                size="small"
-                onClick={() => setMobileSidebarOpen(false)}
-                aria-label="Close sidebar"
-              >
-                <ArrowBackIcon fontSize="small" />
-              </IconButton>
-            </Box>
-          )}
-
           <Box sx={{ flex: 1, overflowY: "auto" }}>
             <Sidebar
               currentUser={currentUser}
@@ -168,7 +159,7 @@ function ChatLayout({ currentUser, setCurrentUser, chatWith, setChatWith }) {
             minWidth: 0,
           }}
         >
-          {/* شريط علوي صغير في الموبايل لفتح الـ Sidebar في أي وقت */}
+          {/* شريط علوي للموبايل للرجوع للـ Sidebar أو فتحه */}
           {isMobile && (
             <Box
               sx={{
@@ -182,11 +173,12 @@ function ChatLayout({ currentUser, setCurrentUser, chatWith, setChatWith }) {
               }}
             >
               <IconButton
-                onClick={() => setMobileSidebarOpen(true)}
-                aria-label="Open sidebar"
+                onClick={chatWith ? handleBackToSidebar : () => setMobileSidebarOpen(true)}
+                aria-label={chatWith ? "Back to conversations" : "Open sidebar"}
               >
-                <MenuIcon />
+                {chatWith ? <ArrowBackIcon /> : <MenuIcon />}
               </IconButton>
+
               <Typography variant="subtitle1" fontWeight={600} noWrap>
                 {chatWith?.username || chatWith?.name || "Chats"}
               </Typography>
