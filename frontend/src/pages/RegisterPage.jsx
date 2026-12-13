@@ -19,7 +19,7 @@ import {
   Phone,
 } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
-import API from "../api/Axios";
+import API from "../api/axios";
 
 function RegisterPage() {
   const [name, setName] = useState("");
