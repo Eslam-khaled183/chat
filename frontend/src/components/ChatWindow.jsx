@@ -1,5 +1,5 @@
 
- // @ts-nocheck
+// @ts-nocheck
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import {
   AppBar,
@@ -28,14 +28,26 @@ function ChatWindow({
   const [isBlockedByMe, setIsBlockedByMe] = useState(false);
   const [isBlockedByHim, setIsBlockedByHim] = useState(false);
 
-  const scrollRef = useRef(null);
-  const scrollFirst = useRef(null);
+  const messagesContainerRef = useRef(null);
 
-  const onFirstMessage = () =>
-    scrollFirst.current?.scrollIntoView({ behavior: "smooth" });
+  // Scroll to first message
+  const onFirstMessage = () => {
+    messagesContainerRef.current?.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  };
 
+  // Scroll only inside messages container
   useEffect(() => {
-    scrollRef.current?.scrollIntoView({ behavior: "smooth" });
+    const container = messagesContainerRef.current;
+
+    if (container) {
+      container.scrollTo({
+        top: container.scrollHeight,
+        behavior: "smooth",
+      });
+    }
   }, [messages]);
 
   // Check if I blocked this user
@@ -190,6 +202,7 @@ function ChatWindow({
         sx={{
           bgcolor: "background.paper",
           borderBottom: "1px solid #e0e0e0",
+          flexShrink: 0,
         }}
       >
         <Toolbar sx={{ justifyContent: "space-between" }}>
@@ -241,6 +254,7 @@ function ChatWindow({
 
       {/* Messages */}
       <Paper
+        ref={messagesContainerRef}
         elevation={0}
         sx={{
           flex: 1,
@@ -250,8 +264,6 @@ function ChatWindow({
           bgcolor: "background.paper",
         }}
       >
-        <div ref={scrollFirst} />
-
         {messages.map((msg, index) => (
           <Message
             key={msg._id || index}
@@ -259,8 +271,6 @@ function ChatWindow({
             currentUser={currentUser}
           />
         ))}
-
-        <div ref={scrollRef} />
       </Paper>
 
       {/* Message Input */}
@@ -269,6 +279,7 @@ function ChatWindow({
           p: 2,
           bgcolor: "background.paper",
           borderTop: "1px solid #e0e0e0",
+          flexShrink: 0,
         }}
       >
         {!isBlockedByMe && !isBlockedByHim ? (
