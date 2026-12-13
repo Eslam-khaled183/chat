@@ -20,7 +20,7 @@ import EditProfile from "./components/EditProfile";
 import WelcomePage from "./components/WelcomePage";
 import NotFound from "./components/NotFound";
 
-// منع المستخدم المسجل دخوله من الوصول لصفحة Login
+// protected route for authenticated users
 function GuestRoute({ children }) {
   const token = localStorage.getItem("token");
 
@@ -45,7 +45,7 @@ function InnerApp() {
   const [currentUser, setCurrentUser] = useState(null);
   const [chatWith, setChatWith] = useState(null);
 
-  // بناء الثيم بناءً على الحالة
+  // create a theme based on the current mode
   const theme = useMemo(
     () =>
       createTheme({

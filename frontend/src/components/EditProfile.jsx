@@ -51,12 +51,10 @@ useEffect(() => {
       const response = await API.put("/users/update", updatedFields);
       
       if (response.data.success) {
-        alert("تم تحديث البيانات بنجاح ✅");
         setUserData(response.data.user); 
       }
     } catch (error) {
       console.error("Error updating profile:", error);
-      // إظهار رسالة الخطأ المخصصة القادمة من السيرفر (مثل الإيميل مستخدم بالفعل)
       alert(error.response?.data?.message || "حدث خطأ أثناء التحديث");
     } finally {
       setProgress(false);
@@ -79,7 +77,6 @@ useEffect(() => {
         <Paper elevation={4} sx={{ p: 4, display: "flex", flexDirection: "column", alignItems: "center", borderRadius: 4 }}>
           <Typography variant="h5" fontWeight="bold" gutterBottom>Edit Your Profile</Typography>
 
-          {/* 🎯 استخدام الـ Optional Chaining لضمان استقرار الرندر */}
           <Avatar sx={{ width: 100, height: 100, mb: 3, bgcolor: "primary.main", fontSize: "2.5rem" }}>
             {userData?.username ? userData.username[0].toUpperCase() : "?"}
           </Avatar>

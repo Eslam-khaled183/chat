@@ -21,7 +21,7 @@ const WelcomePage = () => {
         position: "relative",
       }}
     >
-      {/* دوائر ديكورية في الخلفية */}
+      {/* Decorative Circles */}
       <Box
         sx={{
           position: "absolute",

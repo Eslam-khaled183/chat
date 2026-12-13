@@ -5,7 +5,7 @@ import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import * as React from "react";
 import { useNavigate } from "react-router-dom";
-import API from "../api/axios"; // 🎯 استيراد الأكسيوس للباك إند
+import API from "../api/axios"; 
 
 export default function FadeMenu({ onFirstMessage, currentUser, chatWith, isBlockedByMe, setIsBlockedByMe, socket }) {
   const navigate = useNavigate();
@@ -19,13 +19,12 @@ export default function FadeMenu({ onFirstMessage, currentUser, chatWith, isBloc
     try {
       const response = await API.put(`/users/block/${chatWith._id}`);
       if (response.data.success) {
-        alert("تم حظر المستخدم بنجاح 🚫");
         if (setIsBlockedByMe) setIsBlockedByMe(true); 
 
         if (socket) {
           socket.emit("blockUserAction", { 
-            blockedBy: currentUser._id, // أنت اللي عملت بلوك
-            targetUserId: chatWith._id   // الشخص اللي اتعمله بلوك (هو)
+            blockedBy: currentUser._id, // you blocked the user
+            targetUserId: chatWith._id   // the user you blocked
           });
         }
       }
@@ -39,15 +38,14 @@ export default function FadeMenu({ onFirstMessage, currentUser, chatWith, isBloc
   const handleUnblock = async () => {
     try {
       const response = await API.put(`/users/unblock/${chatWith._id}`);
-      if (response.data.success) {
-        alert("تم إلغاء الحظر بنجاح ✅");
+      if (response.data.success) {alert("تم إلغاء الحظر بنجاح ✅");
         if (setIsBlockedByMe) setIsBlockedByMe(false);
 
-        // 🎯 التعديل الجديد هنا: إرسال إشارة فك الحظر لايف للسيرفر عشان يفتح عنده الصندوق فوراً
+        // Emit an event to the server to notify that the user has been unblocked
         if (socket) {
           socket.emit("unblockUserAction", { 
-            unblockedBy: currentUser._id, // أنت اللي فكيت البلوك
-            targetUserId: chatWith._id    // الشخص اللي اتفك من عليه البلوك (هو)
+            unblockedBy: currentUser._id, // you unblocked the user
+            targetUserId: chatWith._id    // the user you unblocked
           });
         }
       }
@@ -63,7 +61,7 @@ export default function FadeMenu({ onFirstMessage, currentUser, chatWith, isBloc
       <IconButton onClick={handleClick}><MoreVertSharp /></IconButton>
       <Menu anchorEl={anchorEl} open={open} onClose={handleClose}>
         
-        {/* الـ _id بتاع الشخص اللي بنكلمه في الرابط */}
+        {/*id for the user profile link*/}
         <MenuItem onClick={() => { handleClose(); navigate(`/profile/${chatWith?._id}`); }}>
           Profile
         </MenuItem>

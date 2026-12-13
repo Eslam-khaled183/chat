@@ -6,8 +6,6 @@ const API = axios.create({
   baseURL: `${BACKEND_URL}/api`,
 });
 
-console.log("Backend URL:", BACKEND_URL);
-console.log("API Base URL:", API.defaults.baseURL);
 
 API.interceptors.request.use(
   (config) => {

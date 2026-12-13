@@ -4,22 +4,22 @@ import {
 } from "@mui/material";
 import { Person, Email, Phone } from "@mui/icons-material";
 import { useState, useEffect } from "react";
-import { useParams } from "react-router-dom"; // 🎯 عشان نلقط الـ ID من الرابط
+import { useParams } from "react-router-dom"; 
 import API from "../api/axios";
 import NotFound from "./NotFound";
 
 const ViewUserProfile = () => {
-  const { id } = useParams(); // 🎯 لقط الـ ID بتاع الشخص اللي بنكلمه
+  const { id } = useParams(); // Get the user ID from the URL parameters
   const [userData, setUserData] = useState(null);
   const [loadingPage, setLoadingPage] = useState(true);
 
   useEffect(() => {
   const fetchUserProfile = async () => {
     try {
-      // 🎯 التعديل 1: أضفنا /profile/ في النص قبل الـ id
+      // added /profile to the endpoint to match the backend controller
       const response = await API.get(`/users/profile/${id}`); 
       
-      // 🎯 التعديل 2: قرأنا الـ .user عشان يطابق الكنترولر بتاعك
+      // Check if the response contains user data before setting it
       if (response.data && response.data.user) {
         setUserData(response.data.user); 
       }
@@ -52,12 +52,12 @@ const ViewUserProfile = () => {
             User Profile
           </Typography>
 
-          {/* الصورة أو الحرف الأول من اسمه */}
+          {/* User Avatar */}
           <Avatar sx={{ width: 120, height: 120, mb: 4, bgcolor: "secondary.main", fontSize: "3rem" }}>
             {userData?.username ? userData.username[0].toUpperCase() : "?"}
           </Avatar>
 
-          {/* عرض البيانات بشكل شيك ونظيف بدون فورم أو تعديل */}
+          {/* User Information */}
           <List sx={{ width: "100%" }}>
             <ListItem>
               <ListItemIcon><Person color="primary" /></ListItemIcon>

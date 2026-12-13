@@ -43,7 +43,6 @@ function LoginPage({setCurrentUser}) {
         setCurrentUser(user)
       }
       setisLoading(false)
-      alert("welcome back!")
       navigate("/chat", { replace: true });
     } catch (error) {
       console.log(error)

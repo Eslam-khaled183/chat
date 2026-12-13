@@ -21,7 +21,7 @@ const NotFound = () => {
           textAlign: "center",
         }}
       >
-        {/* الجزء الخاص بالأنيميشن للرقم 404 */}
+        {/* 404 Number Animation */}
         <motion.div
           initial={{ scale: 0 }}
           animate={{ scale: 1, rotate: 360 }}
@@ -41,7 +41,7 @@ const NotFound = () => {
           </Typography>
         </motion.div>
 
-        {/* أيقونة الخطأ مع حركة نبض */}
+        {/* Error Icon Animation */}
         <motion.div
           animate={{ y: [0, -20, 0] }}
           transition={{ repeat: Infinity, duration: 2 }}
@@ -53,7 +53,7 @@ const NotFound = () => {
             Ooops! Page Not Found !
         </Typography>
 
-        {/* زرار الرجوع */}
+        {/* Go To Home Button */}
         <Button
           variant="contained"
           size="large"

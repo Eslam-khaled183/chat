@@ -10,7 +10,7 @@ export const ThemeProviderWrapper = ({ children }) => {
     return saved ? JSON.parse(saved) : true; 
   });
 
-  // دالة بسيطة لتبديل الحالة
+  // function to toggle the theme
   const toggleTheme = () => setIsDarkMode(!isDarkMode);
 
   useEffect(() => {

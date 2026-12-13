@@ -59,7 +59,6 @@ function RegisterPage() {
         phone: phoneNumber,
       });
 
-      alert("Account created successfully! Please login. 🎉");
       setisLoading(false);
       navigate("/login");
     } catch (error) {
@@ -77,7 +76,6 @@ function RegisterPage() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        // خلفية متدرجة عصرية
         background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
         padding: 2,
       }}

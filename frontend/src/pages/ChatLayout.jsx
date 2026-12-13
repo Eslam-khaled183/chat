@@ -1,3 +1,4 @@
+
 // @ts-nocheck
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import MenuIcon from "@mui/icons-material/Menu";
@@ -16,7 +17,7 @@ import API from "../api/axios";
 import ChatWindow from "../components/ChatWindow";
 import Sidebar from "../components/Sidebar";
 
-// أنيميشن ظهور ناعم مع حركة خفيفة للأعلى
+// Animation
 const fadeInUp = keyframes`
   0% {
     opacity: 0;
@@ -28,7 +29,6 @@ const fadeInUp = keyframes`
   }
 `;
 
-// أنيميشن طفو مستمر خفيف
 const float = keyframes`
   0%, 100% {
     transform: translateY(0px);
@@ -38,10 +38,17 @@ const float = keyframes`
   }
 `;
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:5000";
+const BACKEND_URL =
+  import.meta.env.VITE_BACKEND_URL || "http://localhost:5000";
+
 const SIDEBAR_WIDTH = 320;
 
-function ChatLayout({ currentUser, setCurrentUser, chatWith, setChatWith }) {
+function ChatLayout({
+  currentUser,
+  setCurrentUser,
+  chatWith,
+  setChatWith,
+}) {
   const navigate = useNavigate();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
@@ -51,29 +58,33 @@ function ChatLayout({ currentUser, setCurrentUser, chatWith, setChatWith }) {
   const [onlineUsers, setOnlineUsers] = useState([]);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(true);
 
+  // Check authentication
   useEffect(() => {
-  const checkAuth = async () => {
-    if (!localStorage.getItem("token")) {
-      navigate("/login", { replace: true });
-      setLoading(false);
-      return;
-    }
+    const checkAuth = async () => {
+      const token = localStorage.getItem("token");
 
-    try {
-      const response = await API.get("/auth/me");
-      setCurrentUser(response.data);
-    } catch (error) {
-      localStorage.removeItem("token");
-      setCurrentUser(null);
-      navigate("/login", { replace: true });
-    } finally {
-      setLoading(false);
-    }
-  };
+      if (!token) {
+        setLoading(false);
+        navigate("/login", { replace: true });
+        return;
+      }
 
-  checkAuth();
-}, [navigate, setCurrentUser]);
+      try {
+        const response = await API.get("/auth/me");
+        setCurrentUser(response.data);
+      } catch (error) {
+        localStorage.removeItem("token");
+        setCurrentUser(null);
+        navigate("/login", { replace: true });
+      } finally {
+        setLoading(false);
+      }
+    };
 
+    checkAuth();
+  }, [navigate, setCurrentUser]);
+
+  // Socket connection
   useEffect(() => {
     if (!currentUser?._id) return;
 
@@ -83,12 +94,17 @@ function ChatLayout({ currentUser, setCurrentUser, chatWith, setChatWith }) {
     });
 
     setSocket(newSocket);
-    newSocket.on("getOnlineUsers", (users) => setOnlineUsers(users));
 
-    return () => newSocket.close();
+    newSocket.on("getOnlineUsers", (users) => {
+      setOnlineUsers(users);
+    });
+
+    return () => {
+      newSocket.close();
+    };
   }, [currentUser]);
 
-  // إبقاء الـ Sidebar متزامناً مع حالة الشاشة والمحادثة
+  // Sidebar responsive behavior
   useEffect(() => {
     if (!isMobile) {
       setMobileSidebarOpen(true);
@@ -97,21 +113,44 @@ function ChatLayout({ currentUser, setCurrentUser, chatWith, setChatWith }) {
     }
   }, [isMobile, chatWith]);
 
-  // اختيار محادثة: يفتح الشات ويقفل الـ Sidebar على الموبايل
+  // Select chat
   const handleSelectChat = (user) => {
+    // Add a history entry on mobile
+    // so browser Back returns to the sidebar
+    if (isMobile && !chatWith) {
+      navigate("/chat");
+    }
+
     setChatWith(user);
+
     if (isMobile) {
       setMobileSidebarOpen(false);
     }
   };
 
-  // الرجوع من الشات على الموبايل إلى قائمة الأشخاص بدون تغيير الـ route أو الخروج لـ /login
+  // Handle mobile browser Back button
+  useEffect(() => {
+    if (!isMobile || !chatWith) return;
+
+    const handleBrowserBack = () => {
+      setChatWith(null);
+      setMobileSidebarOpen(true);
+    };
+
+    window.addEventListener("popstate", handleBrowserBack);
+
+    return () => {
+      window.removeEventListener("popstate", handleBrowserBack);
+    };
+  }, [isMobile, chatWith, setChatWith]);
+
+  // Back to sidebar using the app button
   const handleBackToSidebar = () => {
     setMobileSidebarOpen(true);
     setChatWith(null);
   };
 
-  if (loading)
+  if (loading) {
     return (
       <Box
         sx={{
@@ -124,20 +163,23 @@ function ChatLayout({ currentUser, setCurrentUser, chatWith, setChatWith }) {
         Loading...
       </Box>
     );
+  }
 
   const showSidebar = isMobile ? mobileSidebarOpen : true;
   const showChatArea = isMobile ? !mobileSidebarOpen : true;
 
   return (
     <Box sx={{ display: "flex", height: "100vh", overflow: "hidden" }}>
-      {/* الـ Sidebar */}
+      {/* Sidebar */}
       {showSidebar && (
         <Box
           sx={{
             width: isMobile ? "100%" : SIDEBAR_WIDTH,
             flexShrink: 0,
             height: "100vh",
-            borderRight: isMobile ? "none" : "1px solid rgba(0,0,0,0.12)",
+            borderRight: isMobile
+              ? "none"
+              : "1px solid rgba(0,0,0,0.12)",
             display: "flex",
             flexDirection: "column",
           }}
@@ -152,7 +194,7 @@ function ChatLayout({ currentUser, setCurrentUser, chatWith, setChatWith }) {
         </Box>
       )}
 
-      {/* منطقة الـ ChatWindow */}
+      {/* Chat Area */}
       {showChatArea && (
         <Box
           sx={{
@@ -163,7 +205,7 @@ function ChatLayout({ currentUser, setCurrentUser, chatWith, setChatWith }) {
             minWidth: 0,
           }}
         >
-          {/* شريط علوي للموبايل للرجوع للـ Sidebar أو فتحه */}
+          {/* Mobile Header */}
           {isMobile && (
             <Box
               sx={{
@@ -177,19 +219,38 @@ function ChatLayout({ currentUser, setCurrentUser, chatWith, setChatWith }) {
               }}
             >
               <IconButton
-                onClick={chatWith ? handleBackToSidebar : () => setMobileSidebarOpen(true)}
-                aria-label={chatWith ? "Back to conversations" : "Open sidebar"}
+                onClick={
+                  chatWith
+                    ? handleBackToSidebar
+                    : () => setMobileSidebarOpen(true)
+                }
+                aria-label={
+                  chatWith
+                    ? "Back to conversations"
+                    : "Open sidebar"
+                }
               >
                 {chatWith ? <ArrowBackIcon /> : <MenuIcon />}
               </IconButton>
 
-              <Typography variant="subtitle1" fontWeight={600} noWrap>
+              <Typography
+                variant="subtitle1"
+                fontWeight={600}
+                noWrap
+              >
                 {chatWith?.username || chatWith?.name || "Chats"}
               </Typography>
             </Box>
           )}
 
-          <Box sx={{ flex: 1, display: "flex", flexDirection: "column", minHeight: 0 }}>
+          <Box
+            sx={{
+              flex: 1,
+              display: "flex",
+              flexDirection: "column",
+              minHeight: 0,
+            }}
+          >
             {chatWith ? (
               <ChatWindow
                 currentUser={currentUser}
@@ -220,12 +281,16 @@ function ChatLayout({ currentUser, setCurrentUser, chatWith, setChatWith }) {
                       fontWeight: 800,
                       letterSpacing: "-0.5px",
                       mb: 1.5,
-                      background: "linear-gradient(135deg, #1976d2 0%, #6a11cb 100%)",
+                      background:
+                        "linear-gradient(135deg, #1976d2 0%, #6a11cb 100%)",
                       WebkitBackgroundClip: "text",
                       WebkitTextFillColor: "transparent",
                     }}
                   >
-                    Welcome{currentUser?.name ? `, ${currentUser.name}` : ""}! 👋
+                    Welcome
+                    {currentUser?.name
+                      ? `, ${currentUser.name}`
+                      : ""}! 👋
                   </Typography>
 
                   <Typography
@@ -236,7 +301,8 @@ function ChatLayout({ currentUser, setCurrentUser, chatWith, setChatWith }) {
                       maxWidth: 420,
                     }}
                   >
-                    Select a conversation from the sidebar to start chatting in real time
+                    Select a conversation from the sidebar to start
+                    chatting in real time
                   </Typography>
                 </Box>
               </Box>

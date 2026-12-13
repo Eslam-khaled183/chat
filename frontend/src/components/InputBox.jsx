@@ -6,7 +6,7 @@ function InputBox({ sendMessage, currentUser, chatWith, socket }) {
   const [message, setMessage] = useState("");
   const typingTimeoutRef = useRef(null);
 
-  // تنظيف التايمر لو اليوزر قفل الشات أو غير المحادثة وهو لسه بيكتب
+  // Cleanup the typing timeout when the component unmounts or when chatWith changes
   useEffect(() => {
     return () => {
       if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
@@ -33,7 +33,7 @@ function InputBox({ sendMessage, currentUser, chatWith, socket }) {
     sendMessage(message);
     setMessage("");
 
-    // وقف إشارة الكتابة فوراً عند الإرسال
+    // stop typing when the message is sent
     updateTypingStatus(false);
     if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
   };
@@ -45,13 +45,13 @@ function InputBox({ sendMessage, currentUser, chatWith, socket }) {
       return;
     }
 
-    // إرسال إشارة إن اليوزر بدأ يكتب
+    // send typing status to the server
     updateTypingStatus(true);
 
-    // تصفير التايمر القديم مع كل حرف جديد
+    // Clear the previous timeout if it exists
     if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
 
-    // بعد ثانيتين من التوقف عن الكتابة، ابعت stopTyping
+    //  Set a new timeout to stop typing after 2 seconds of inactivity
     typingTimeoutRef.current = setTimeout(() => {
       updateTypingStatus(false);
     }, 2000);
