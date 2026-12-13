@@ -1,3 +1,4 @@
+
 // @ts-nocheck
 import { AppBar, Avatar, Box, Paper, Toolbar, Typography } from "@mui/material";
 import { useEffect, useRef, useState } from "react";
@@ -22,7 +23,7 @@ function ChatWindow({ currentUser, chatWith, socket }) {
     scrollRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  // 🎯 1. تشيك إذا كنت أنا حظرت الطرف الآخر (من الـ currentUser المحلي)
+  // 1. Check if I blocked this user
   useEffect(() => {
     if (currentUser?.blockedUsers && chatWith?._id) {
       const isBlocked = currentUser.blockedUsers.includes(chatWith._id);
@@ -32,13 +33,14 @@ function ChatWindow({ currentUser, chatWith, socket }) {
     }
   }, [chatWith, currentUser]);
 
-  // 🎯 2. تشيك إذا كان الطرف الآخر حظرني أنا (سحب دائم من الداتابيز أول ما الشات يفتح)
+  // 2. Check if the other user blocked me
   useEffect(() => {
     const checkInitialBlockStatus = async () => {
       try {
         const response = await API.get(`/users/profile/${chatWith._id}`);
+
         if (response.data) {
-          setIsBlockedByHim(response.data.isBlockedMe); // الـ flag اللي ضفناه في الباك إند
+          setIsBlockedByHim(response.data.isBlockedMe);
         }
       } catch (error) {
         console.error("Error checking block status from DB:", error);
@@ -48,7 +50,7 @@ function ChatWindow({ currentUser, chatWith, socket }) {
     if (chatWith?._id) checkInitialBlockStatus();
   }, [chatWith]);
 
-  // 🎯 3. جلب الرسائل وإشارات السوكيت اللحظية
+  // 3. Fetch messages and handle socket events
   useEffect(() => {
     if (!currentUser?._id || !chatWith?._id) return;
 
@@ -71,11 +73,13 @@ function ChatWindow({ currentUser, chatWith, socket }) {
     fetchMessages();
 
     if (socket) {
+      // receive new message
       socket.on("newMessage", (newMessage) => {
         const isFromCurrentChat =
-          newMessage.senderId === chatWith._id ||
-          newMessage.receiverId === currentUser._id || // تأمين إضافي للـ ID
-          newMessage.receiverId === chatWith._id;
+          (newMessage.senderId === currentUser._id &&
+            newMessage.receiverId === chatWith._id) ||
+          (newMessage.senderId === chatWith._id &&
+            newMessage.receiverId === currentUser._id);
 
         if (isFromCurrentChat) {
           setMessages((prev) => [...prev, newMessage]);
@@ -89,18 +93,34 @@ function ChatWindow({ currentUser, chatWith, socket }) {
         }
       });
 
-      socket.on("userTyping", ({ senderId, typing }) => {
-        if (senderId === chatWith._id) setIsTyping(typing);
+      // receive seen status
+      socket.on("messagesSeen", ({ receiverId }) => {
+        if (receiverId === chatWith._id) {
+          setMessages((prev) =>
+            prev.map((msg) =>
+              msg.senderId === currentUser._id
+                ? { ...msg, seen: true }
+                : msg
+            )
+          );
+        }
       });
 
-      // استقبال الحظر اللحظي
+      // receive typing status
+      socket.on("userTyping", ({ senderId, typing }) => {
+        if (senderId === chatWith._id) {
+          setIsTyping(typing);
+        }
+      });
+
+      // receive block notification
       socket.on("userBlockedYou", ({ blockedBy }) => {
         if (blockedBy === chatWith._id) {
           setIsBlockedByHim(true);
         }
       });
 
-      // استقبال فك الحظر اللحظي
+      // receive unblock notification
       socket.on("userUnblockedYou", ({ unblockedBy }) => {
         if (unblockedBy === chatWith._id) {
           setIsBlockedByHim(false);
@@ -108,9 +128,11 @@ function ChatWindow({ currentUser, chatWith, socket }) {
       });
     }
 
+    // Cleanup socket listeners on unmount or when dependencies change
     return () => {
       if (socket) {
         socket.off("newMessage");
+        socket.off("messagesSeen");
         socket.off("userTyping");
         socket.off("userBlockedYou");
         socket.off("userUnblockedYou");
@@ -118,11 +140,13 @@ function ChatWindow({ currentUser, chatWith, socket }) {
     };
   }, [currentUser, chatWith, socket]);
 
+  // 4. Send message
   const sendMessage = async (msgText) => {
     try {
       const response = await API.post(`/messages/send/${chatWith._id}`, {
         text: msgText,
       });
+
       setMessages((prev) => [...prev, response.data]);
     } catch (error) {
       console.error("Failed to send message:", error);
@@ -141,21 +165,26 @@ function ChatWindow({ currentUser, chatWith, socket }) {
         bgcolor: "#f5f7fb",
       }}
     >
-      {/* الـ Header العلوي */}
+      {/* Header */}
       <AppBar
         position="static"
         elevation={0}
-        sx={{ bgcolor: "background.paper", borderBottom: "1px solid #e0e0e0" }}
+        sx={{
+          bgcolor: "background.paper",
+          borderBottom: "1px solid #e0e0e0",
+        }}
       >
         <Toolbar sx={{ justifyContent: "space-between" }}>
           <Box sx={{ display: "flex", alignItems: "center" }}>
             <Avatar sx={{ bgcolor: "#1976d2" }}>
               {displayName[0].toUpperCase()}
             </Avatar>
+
             <Box sx={{ ml: 1 }}>
               <Typography sx={{ color: "text.primary" }} fontWeight="bold">
                 {displayName}
               </Typography>
+
               {isTyping && (
                 <Typography
                   variant="caption"
@@ -165,7 +194,7 @@ function ChatWindow({ currentUser, chatWith, socket }) {
                     display: "block",
                   }}
                 >
-                  ...يكتب الآن
+                  typing...
                 </Typography>
               )}
             </Box>
@@ -182,12 +211,18 @@ function ChatWindow({ currentUser, chatWith, socket }) {
         </Toolbar>
       </AppBar>
 
-      {/* منطقة عرض الرسائل */}
+      {/* Messages */}
       <Paper
         elevation={0}
-        sx={{ flex: 1, p: 2, overflowY: "auto", bgcolor: "background.paper" }}
+        sx={{
+          flex: 1,
+          p: 2,
+          overflowY: "auto",
+          bgcolor: "background.paper",
+        }}
       >
         <div ref={scrollFirst} />
+
         {messages.map((msg, index) => (
           <Message
             key={msg._id || index}
@@ -195,10 +230,11 @@ function ChatWindow({ currentUser, chatWith, socket }) {
             currentUser={currentUser}
           />
         ))}
+
         <div ref={scrollRef} />
       </Paper>
 
-      {/* صندوق الإدخال السفلي المحمي بالكامل */}
+      {/* Input */}
       <Box
         sx={{
           p: 2,
@@ -224,8 +260,8 @@ function ChatWindow({ currentUser, chatWith, socket }) {
             }}
           >
             {isBlockedByMe
-              ? "لقد قمت بحظر هذا المستخدم 🚫"
-              : "لا يمكنك إرسال رسائل لهذا المستخدم 🚫"}
+              ? "This user is blocked by you 🚫"
+              : "You cannot send messages to this user 🚫"}
           </Typography>
         )}
       </Box>

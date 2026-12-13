@@ -1,13 +1,20 @@
-// @ts-nocheck
+
 import React from "react";
 import { Typography, Box } from "@mui/material";
 
 function Message({ message, currentUser }) {
-  
   const isMe = message.senderId === currentUser?._id;
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", alignItems: isMe ? "flex-end" : "flex-start", width: "100%", mb: 1.5 }}>
+    <Box
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: isMe ? "flex-end" : "flex-start",
+        width: "100%",
+        mb: 1.5,
+      }}
+    >
       <Typography
         sx={{
           p: 1.5,
@@ -29,9 +36,13 @@ function Message({ message, currentUser }) {
 
       {isMe && (
         <Box sx={{ display: "flex", alignItems: "center", mt: 0.3, px: 0.5 }}>
-          <Typography sx={{ fontSize: "12px", color: message.status === "seen" ? "#34b7f1" : "text.secondary" }}>
-            {message.status === "sent" && "✓"}
-            {(message.status === "delivered" || message.status === "seen") && "✓✓"}
+          <Typography
+            sx={{
+              fontSize: "12px",
+              color: message.seen ? "#34b7f1" : "text.secondary",
+            }}
+          >
+            {message.seen ? "✓✓" : "✓"}
           </Typography>
         </Box>
       )}
